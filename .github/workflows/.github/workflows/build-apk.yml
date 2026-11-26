@@ -1,0 +1,40 @@
+
+name: Build Football Predictor APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract Android project
+        run: |
+          mkdir -p /tmp/fp-project
+          unzip -o FootballPredictorAI_Android_Source_v5\(1\).zip -d /tmp/fp-project
+          cp -R /tmp/fp-project/. .
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FootballPredictorAI-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
